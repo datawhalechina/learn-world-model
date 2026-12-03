@@ -23,18 +23,18 @@
 
 | # | 유형 | 제목 | 핵심 주제 |
 |---|------|------|-----------|
-| L01 | 강의 | 월드모델의 정의와 기원 | 작업 인터페이스, 렌더링/시뮬레이션/계획, Craik, 예측 부호화, 역량 분류 |
-| L02 | 강의 | 상태 추정, 관측 인코딩과 잠재 동역학 | 부분 관측성, 믿음 상태, VAE, GRU → MDN-RNN → RSSM, 자유 롤아웃 |
-| L03 | 강의 | 아키텍처 패턴, 학습 패러다임과 계획 | 계획과 제어, 백본 선택, 아홉 개 아키텍처 계열, 최신 연구 동향 정리(선택) |
-| L04 | 강의 | 월드모델 진단하기 | 표현, 동역학, 롤아웃, 과제 신호, 계획, 배포의 진단 |
-| L05 | 강의 | 최전선 논쟁 | 언어 대 물리 세계 이해, Bitter Lesson, 연구 목표로서의 AGI |
+| [L01](docs/ko/lectures/lecture-01-internal-simulation/index.md) | 강의 | 월드모델의 정의와 기원 | 작업 인터페이스, 렌더링/시뮬레이션/계획, Craik, 예측 부호화, 역량 분류 |
+| [L02](docs/ko/lectures/lecture-02-encode-and-dynamics/index.md) | 강의 | 상태 추정, 관측 인코딩과 잠재 동역학 | 부분 관측성, 믿음 상태, VAE, GRU → MDN-RNN → RSSM, 자유 롤아웃 |
+| [L03](docs/ko/lectures/lecture-03-architecture-patterns/index.md) | 강의 | 아키텍처 패턴, 학습 패러다임과 계획 | 계획과 제어, 백본 선택, 아홉 개 아키텍처 계열, 최신 연구 동향 정리(선택) |
+| [L04](docs/ko/lectures/lecture-04-evaluation-by-model/index.md) | 강의 | 월드모델 진단하기 | 표현, 동역학, 롤아웃, 과제 신호, 계획, 배포의 진단 |
+| [L05](docs/ko/lectures/lecture-05-frontier-debates/index.md) | 강의 | 최전선 논쟁 | 언어 대 물리 세계 이해, Bitter Lesson, 연구 목표로서의 AGI |
 | [L06](docs/ko/lectures/lecture-06-world-action-models/index.md) | 강의 | 로봇 제어를 위한 월드 액션 모델 | 영상 지도 신호, 행동 생성, 폐루프 피드백과 계획 |
-| P01 | 프로젝트 | VAE 인코더 학습 | 64×64 픽셀에 대한 소형 CNN VAE, ELBO 손실 곡선, 잠재 벡터 슬라이더 시각화 |
-| P02 | 프로젝트 | RSSM 동역학 모델 구축 | GRU, MDN-RNN, RSSM 비교, 사전·사후 롤아웃 그래프 |
-| P03 | 프로젝트 | Dreamer 에이전트 학습 | 인코더 + RSSM + 잠재 Actor-Critic의 전체 학습 루프, 소형 픽셀 환경에서 실행 |
-| P04 | 프로젝트 | 동역학 백본 교체 | RSSM을 소형 인과적 Transformer(STORM 방식)로 교체, 아키텍처 비교 |
-| P05 | 프로젝트 | 월드모델 평가 대시보드 | FID, 보상 상관관계, PSNR, 잠재 드리프트를 모델별로 나란히 비교 |
-| P06 | 프로젝트 | 동작 조건화 반사실적 월드모델 | 개입적/반사실적 롤아웃, 역동역학 정규화, 동작 영향력 지표 |
+| [P01](docs/ko/projects/p01_vae_encoder.md) | 프로젝트 | VAE 인코더 학습 | 64×64 픽셀에 대한 소형 CNN VAE, ELBO 손실 곡선, 잠재 벡터 슬라이더 시각화 |
+| [P02](docs/ko/projects/p02_rssm_dynamics.md) | 프로젝트 | RSSM 동역학 모델 구축 | GRU, MDN-RNN, RSSM 비교, 사전·사후 롤아웃 그래프 |
+| [P03](docs/ko/projects/p03_dreamer_agent.md) | 프로젝트 | Dreamer 에이전트 학습 | 인코더 + RSSM + 잠재 Actor-Critic의 전체 학습 루프, 소형 픽셀 환경에서 실행 |
+| [P04](docs/ko/projects/p04_transformer_backbone.md) | 프로젝트 | 동역학 백본 교체 | RSSM을 소형 인과적 Transformer(STORM 방식)로 교체, 아키텍처 비교 |
+| [P05](docs/ko/projects/p05_evaluation_dashboard.md) | 프로젝트 | 월드모델 평가 대시보드 | FID, 보상 상관관계, PSNR, 잠재 드리프트를 모델별로 나란히 비교 |
+| [P06](docs/ko/projects/p06_counterfactual_world_model.md) | 프로젝트 | 동작 조건화 반사실적 월드모델 | 개입적/반사실적 롤아웃, 역동역학 정규화, 동작 영향력 지표 |
 
 ---
 
