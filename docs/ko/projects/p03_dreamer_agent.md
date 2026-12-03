@@ -83,7 +83,7 @@ if USE_CUDA:
 ```
 ### 1.1 하이퍼파라미터
 
-전체 루프가 빠르게 실행되도록 설정값을 작게 유지합니다. 이 중 세 개는 강의 개념과 직접 대응됩니다. `IMAGINE_H = 10`은 [CEM-MPC와 잠재 Actor-Critic](../lectures/lecture-03-architecture-patterns/05-planning-cem-ac)에서 나온 상상 지평선 $H$로, 반환값을 계산하기 전에 월드모델 안에서 앞으로 굴리는 스텝 수입니다. `LAMBDA_RETURN = 0.95`는 강의의 $\lambda$-반환값에서 나온 $\lambda$입니다. 1에 가까울수록 실제(상상된) 롤아웃을 더 신뢰하고, 0에 가까울수록 크리틱 자신의 가치 추정을 더 신뢰합니다. `GAMMA = 0.99`는 같은 페이지의 CEM 의사코드에서 나온 할인율 $\gamma$로, 미래 상상된 보상이 얼마나 빨리 할인되는지를 제어합니다.
+전체 루프가 빠르게 실행되도록 설정값을 작게 유지합니다. 이 중 세 개는 강의 개념과 직접 대응됩니다. `IMAGINE_H = 10`은 [CEM-MPC와 잠재 Actor-Critic](../lectures/lecture-03-architecture-patterns/05-planning-cem-ac)에서 나온 상상 지평선 $H$로, 반환값을 계산하기 전에 월드모델 안에서 앞으로 롤아웃하는 스텝 수입니다. `LAMBDA_RETURN = 0.95`는 강의의 $\lambda$-반환값에서 나온 $\lambda$입니다. 1에 가까울수록 실제(상상된) 롤아웃을 더 신뢰하고, 0에 가까울수록 크리틱 자신의 가치 추정을 더 신뢰합니다. `GAMMA = 0.99`는 같은 페이지의 CEM 의사코드에서 나온 할인율 $\gamma$로, 미래 상상된 보상이 얼마나 빨리 할인되는지를 제어합니다.
 
 ```python
 # Model dimensions

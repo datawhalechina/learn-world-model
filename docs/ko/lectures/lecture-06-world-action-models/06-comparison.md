@@ -62,7 +62,7 @@ Motus는 라벨 없는 영상의 광류에서 잠재 행동을 추출합니다. 
 <details>
 <summary>DreamZero · LingBot-VA</summary>
 
-두 모델 모두 카메라 관측으로 문맥을 갱신할 수 있습니다. LingBot-VA는 영상 변화를 먼저 예측하고 제어를 추론합니다. DreamZero는 한 반복 안에서 영상과 행동을 함께 갱신합니다.
+두 정책 모두 카메라 관측으로 문맥을 갱신할 수 있습니다. LingBot-VA는 영상 변화를 먼저 예측하고 제어를 추론합니다. DreamZero는 한 반복 안에서 영상과 행동을 함께 갱신합니다.
 
 </details>
 
