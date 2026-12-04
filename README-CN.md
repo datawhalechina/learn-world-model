@@ -22,18 +22,18 @@
 
 | # | 类型 | 标题 | 核心内容 |
 |---|------|------|---------|
-| L01 | 讲义 | 世界模型的定义与来路 | 工作接口、渲染/模拟/规划、Craik、预测编码与能力分类 |
-| L02 | 讲义 | 状态估计、观测编码与潜在动力学 | 部分可观测、信念状态、VAE、GRU → MDN-RNN → RSSM、自由 rollout |
-| L03 | 讲义 | 架构模式、学习范式与规划 | 规划与控制、骨干选择、九大架构族、可选前沿综述 |
-| L04 | 讲义 | 世界模型诊断 | 表示、动力学、rollout、任务信号、规划与部署诊断 |
-| L05 | 讲义 | 前沿争论 | 语言 vs 物理 grounding、Bitter Lesson、AGI 作为研究目标 |
+| [L01](docs/zh/lectures/lecture-01-internal-simulation/index.md) | 讲义 | 世界模型的定义与来路 | 工作接口、渲染/模拟/规划、Craik、预测编码与能力分类 |
+| [L02](docs/zh/lectures/lecture-02-encode-and-dynamics/index.md) | 讲义 | 状态估计、观测编码与潜在动力学 | 部分可观测、信念状态、VAE、GRU → MDN-RNN → RSSM、自由 rollout |
+| [L03](docs/zh/lectures/lecture-03-architecture-patterns/index.md) | 讲义 | 架构模式、学习范式与规划 | 规划与控制、骨干选择、九大架构族、可选前沿综述 |
+| [L04](docs/zh/lectures/lecture-04-evaluation-by-model/index.md) | 讲义 | 世界模型诊断 | 表示、动力学、rollout、任务信号、规划与部署诊断 |
+| [L05](docs/zh/lectures/lecture-05-frontier-debates/index.md) | 讲义 | 前沿争论 | 语言 vs 物理 grounding、Bitter Lesson、AGI 作为研究目标 |
 | [L06](docs/zh/lectures/lecture-06-world-action-models/index.md) | 讲义 | 世界动作模型与机器人控制 | 视频监督、动作生成、闭环反馈与候选规划 |
-| P01 | 项目 | 训练 VAE 编码器 | 小型 CNN VAE 处理 64×64 像素观测。ELBO 损失曲线。潜在维度滑块可视化 |
-| P02 | 项目 | 构建 RSSM 动力学模型 | GRU、MDN-RNN、RSSM 三者对比。先验与后验轨迹对比图 |
-| P03 | 项目 | 训练 Dreamer 智能体 | 完整训练循环：编码器 + RSSM + 潜在 Actor-Critic，在小型像素环境上训练 |
-| P04 | 项目 | 替换动力学骨干网络 | 将 RSSM 替换为小型因果 Transformer（STORM 风格）。架构对比分析 |
-| P05 | 项目 | 世界模型评估仪表盘 | 两个模型指标并排展示：FID、奖励相关性、PSNR、潜在漂移曲线 |
-| P06 | 项目 | 反事实的动作条件世界模型 | 干预与反事实 rollout、逆动力学正则化、动作影响度指标 |
+| [P01](docs/zh/projects/p01_vae_encoder.md) | 项目 | 训练 VAE 编码器 | 小型 CNN VAE 处理 64×64 像素观测。ELBO 损失曲线。潜在维度滑块可视化 |
+| [P02](docs/zh/projects/p02_rssm_dynamics.md) | 项目 | 构建 RSSM 动力学模型 | GRU、MDN-RNN、RSSM 三者对比。先验与后验轨迹对比图 |
+| [P03](docs/zh/projects/p03_dreamer_agent.md) | 项目 | 训练 Dreamer 智能体 | 完整训练循环：编码器 + RSSM + 潜在 Actor-Critic，在小型像素环境上训练 |
+| [P04](docs/zh/projects/p04_transformer_backbone.md) | 项目 | 替换动力学骨干网络 | 将 RSSM 替换为小型因果 Transformer（STORM 风格）。架构对比分析 |
+| [P05](docs/zh/projects/p05_evaluation_dashboard.md) | 项目 | 世界模型评估仪表盘 | 两个模型指标并排展示：FID、奖励相关性、PSNR、潜在漂移曲线 |
+| [P06](docs/zh/projects/p06_counterfactual_world_model.md) | 项目 | 反事实的动作条件世界模型 | 干预与反事实 rollout、逆动力学正则化、动作影响度指标 |
 
 ---
 

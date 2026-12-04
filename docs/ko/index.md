@@ -18,7 +18,7 @@ Learn World Models는 프로젝트 기반의 월드모델 강좌로, VAE 인코�
 | [제3강](./lectures/lecture-03-architecture-patterns/) | 아키텍처 패턴, 학습 패러다임과 계획 |
 | [제4강](./lectures/lecture-04-evaluation-by-model/) | 월드모델 진단하기 |
 | [제5강](./lectures/lecture-05-frontier-debates/) | 최전선 논쟁 |
-| [제6강](./lectures/lecture-06-world-action-models/) | 로봇 제어를 위한 세계 행동 모델 |
+| [제6강](./lectures/lecture-06-world-action-models/) | 로봇 제어를 위한 월드 액션 모델 |
 
 ## 프로젝트
 

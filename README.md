@@ -23,18 +23,18 @@ Six lectures and six projects that take you from the intuition behind world mode
 
 | # | Type | Title | Core Topics |
 |---|------|-------|-------------|
-| L01 | Lecture | World Model Definition & Origins | Working interfaces, rendering/simulation/planning, Craik, predictive coding, capability taxonomy |
-| L02 | Lecture | State Estimation, Encoding & Dynamics | Partial observability, belief state, VAE, GRU → MDN-RNN → RSSM, free rollout |
-| L03 | Lecture | Architecture Patterns, Learning Paradigms & Planning | Planning and control, backbone selection, nine architecture families, optional frontier survey |
-| L04 | Lecture | Diagnosing World Models | Representation, dynamics, rollout, task-signal, planning, and deployment diagnostics |
-| L05 | Lecture | Frontier Debates | Language vs physical grounding, Bitter Lesson, AGI as a research target |
+| [L01](docs/en/lectures/lecture-01-internal-simulation/index.md) | Lecture | World Model Definition & Origins | Working interfaces, rendering/simulation/planning, Craik, predictive coding, capability taxonomy |
+| [L02](docs/en/lectures/lecture-02-encode-and-dynamics/index.md) | Lecture | State Estimation, Encoding & Dynamics | Partial observability, belief state, VAE, GRU → MDN-RNN → RSSM, free rollout |
+| [L03](docs/en/lectures/lecture-03-architecture-patterns/index.md) | Lecture | Architecture Patterns, Learning Paradigms & Planning | Planning and control, backbone selection, nine architecture families, optional frontier survey |
+| [L04](docs/en/lectures/lecture-04-evaluation-by-model/index.md) | Lecture | Diagnosing World Models | Representation, dynamics, rollout, task-signal, planning, and deployment diagnostics |
+| [L05](docs/en/lectures/lecture-05-frontier-debates/index.md) | Lecture | Frontier Debates | Language vs physical grounding, Bitter Lesson, AGI as a research target |
 | [L06](docs/en/lectures/lecture-06-world-action-models/index.md) | Lecture | World Action Models for Robot Control | Video supervision, action generation, feedback and planning |
-| P01 | Project | Train a VAE Encoder | Small CNN VAE on 64×64 pixels. ELBO loss curve. Latent slider visualization |
-| P02 | Project | Build an RSSM Dynamics Model | GRU, MDN-RNN, and RSSM compared. Prior vs posterior rollout plots |
-| P03 | Project | Train a Dreamer Agent | Full training loop: encoder + RSSM + latent Actor-Critic on a small pixel env |
-| P04 | Project | Swap the Dynamics Backbone | Replace RSSM with a small causal Transformer (STORM-style). Architecture comparison |
-| P05 | Project | World Model Evaluation Dashboard | Per-model metrics side by side: FID, reward correlation, PSNR, latent drift |
-| P06 | Project | Counterfactual Action-Conditioned World Model | Interventional and counterfactual rollouts, inverse-dynamics regularization, action-influence metric |
+| [P01](docs/en/projects/p01_vae_encoder.md) | Project | Train a VAE Encoder | Small CNN VAE on 64×64 pixels. ELBO loss curve. Latent slider visualization |
+| [P02](docs/en/projects/p02_rssm_dynamics.md) | Project | Build an RSSM Dynamics Model | GRU, MDN-RNN, and RSSM compared. Prior vs posterior rollout plots |
+| [P03](docs/en/projects/p03_dreamer_agent.md) | Project | Train a Dreamer Agent | Full training loop: encoder + RSSM + latent Actor-Critic on a small pixel env |
+| [P04](docs/en/projects/p04_transformer_backbone.md) | Project | Swap the Dynamics Backbone | Replace RSSM with a small causal Transformer (STORM-style). Architecture comparison |
+| [P05](docs/en/projects/p05_evaluation_dashboard.md) | Project | World Model Evaluation Dashboard | Per-model metrics side by side: FID, reward correlation, PSNR, latent drift |
+| [P06](docs/en/projects/p06_counterfactual_world_model.md) | Project | Counterfactual Action-Conditioned World Model | Interventional and counterfactual rollouts, inverse-dynamics regularization, action-influence metric |
 
 ---
 

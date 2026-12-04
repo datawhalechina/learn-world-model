@@ -257,7 +257,7 @@ const koWorldModelItems = [
     ]
   },
   {
-    text: "제6강: 로봇 제어를 위한 세계 행동 모델",
+    text: "제6강: 로봇 제어를 위한 월드 액션 모델",
     collapsed: true,
     items: [
       { text: "개요", link: "/ko/lectures/lecture-06-world-action-models/" },

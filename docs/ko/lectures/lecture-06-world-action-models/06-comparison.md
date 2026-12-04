@@ -13,7 +13,7 @@ lecture: 6
 <details>
 <summary>Fast-WAM · Motus</summary>
 
-Fast-WAM은 어텐션 마스크 덕분에 실행 시 미래 영상 입력을 생략합니다. Motus는 미래 영상을 순수 잡음으로 고정하고 행동의 잡음 제거만 진행해 직접 제어 명령을 생성할 수 있습니다.
+Fast-WAM은 어텐션 마스크 덕분에 실행 시 미래 영상 입력을 생략합니다. Motus는 미래 영상을 순수 노이즈로 고정하고 행동의 노이즈 제거만 진행해 직접 제어 명령을 생성할 수 있습니다.
 
 </details>
 
@@ -41,14 +41,14 @@ Fast-WAM은 행동을 내기 전 미래 영상 계산을 생략합니다. Cosmos
 <details>
 <summary>LingBot-VA · Motus</summary>
 
-Motus의 역동역학 모드에는 시각 시퀀스가 주어집니다. LingBot-VA는 다음 영상 구간도 직접 예측하며 구간 사이에 실제 피드백을 넣어 제어 루프를 닫습니다.
+Motus의 역동역학 모드에는 시각 시퀀스가 주어집니다. LingBot-VA는 다음 영상 구간도 직접 예측하며 구간 사이에 최근 피드백을 넣어 제어 루프를 닫습니다.
 
 </details>
 
 <details>
 <summary>DreamZero · Motus</summary>
 
-Motus는 라벨 없는 영상의 광류에서 잠재 행동을 추출합니다. DreamZero는 다른 로봇이나 사람의 영상을 시각 예측에 쓰고 목표 로봇의 궤적으로 행동을 지도합니다.
+Motus는 라벨 없는 영상의 광류에서 잠재 행동을 추출합니다. DreamZero는 다른 로봇이나 사람의 영상을 시각 예측에 쓰고 목표 로봇의 라벨 있는 궤적으로 행동을 지도합니다.
 
 </details>
 
@@ -62,7 +62,7 @@ Motus는 라벨 없는 영상의 광류에서 잠재 행동을 추출합니다. 
 <details>
 <summary>DreamZero · LingBot-VA</summary>
 
-두 모델 모두 카메라 관측으로 문맥을 갱신할 수 있습니다. LingBot-VA는 영상 변화를 먼저 예측하고 제어를 추론합니다. DreamZero는 한 반복 안에서 영상과 행동을 함께 갱신합니다.
+두 정책 모두 카메라 관측으로 문맥을 갱신할 수 있습니다. LingBot-VA는 영상 변화를 먼저 예측하고 제어를 추론합니다. DreamZero는 한 반복 안에서 영상과 행동을 함께 갱신합니다.
 
 </details>
 
