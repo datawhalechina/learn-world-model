@@ -537,7 +537,7 @@ print('world_model_update defined.')
 
 `imagined_rollout` implements the imagination step from [the lecture's latent Actor-Critic training procedure](../lectures/lecture-03-architecture-patterns/05-planning-cem-ac#mechanism-2-actor-critic-in-latent-space-dreamer-s-approach): starting from a real `(h, z)` pair, repeatedly sample an action from the actor, advance the RSSM's prior (never the posterior, since no real observation exists once imagination begins), and predict a reward at each step, entirely without touching the real environment. The `differentiable=True` branch exists specifically to support the *lecture-accurate* actor training this notebook does not use by default: it replaces `dist.sample()` (non-differentiable, since sampling from a categorical distribution blocks gradient flow) with `F.gumbel_softmax(..., hard=True)`, the standard technique for approximating a differentiable sample from a discrete distribution, which is what would let the actor's gradients flow back through the entire imagined trajectory as the lecture describes. `behavior_update` calls `imagined_rollout` in the non-differentiable mode (`differentiable=False`) and uses the result only to train the critic via `lambda_returns`, the same $\lambda$-return formula introduced in the lecture; the actor is not touched by this function at all.
 
-`lambda_returns` implements the lecture's $\lambda$-return directly: `td = rewards[t] + gamma * values[t+1]` is the one-step TD target, and the backward recursion `G_next = (1 - lam) * td + lam * gamma * G_next` builds the same "weighted average over all k-step returns" the lecture describes, computed efficiently backward through the horizon rather than as an explicit weighted sum.
+`lambda_returns` works backward from the value of the final imagined state, `values[H]`. Each step includes the full immediate reward `rewards[t]`. The parameter λ mixes the next state's value estimate with the return from that state, and γ discounts the mixture. An H-step rollout yields H rewards and H + 1 states, including the initial state. For a single step, the target is always `rewards[0] + gamma * values[1]`, regardless of λ.
 
 ```python
 def lambda_returns(rewards, values, gamma=GAMMA, lam=LAMBDA_RETURN):
@@ -546,8 +546,8 @@ def lambda_returns(rewards, values, gamma=GAMMA, lam=LAMBDA_RETURN):
     G = torch.zeros(H, device=DEVICE)
     G_next = values[H]
     for t in reversed(range(H)):
-        td = rewards[t] + gamma * values[t + 1]
-        G_next = (1 - lam) * td + lam * gamma * G_next
+        bootstrap = (1 - lam) * values[t + 1] + lam * G_next
+        G_next = rewards[t] + gamma * bootstrap
         G[t] = G_next
     return G
 
@@ -560,7 +560,8 @@ def set_requires_grad(module, flag):
 def imagined_rollout(start_h, start_z, horizon=IMAGINE_H, differentiable=False, tau=0.8):
     """Roll out latent trajectories in imagination."""
     h, z = start_h, start_z
-    h_seq, z_seq, r_seq, ent_seq = [], [], [], []
+    h_seq, z_seq = [h], [z]
+    r_seq, ent_seq = [], []
 
     for _ in range(horizon):
         logits = actor(h, z)
@@ -584,10 +585,10 @@ def imagined_rollout(start_h, start_z, horizon=IMAGINE_H, differentiable=False, 
                 prior_mu, _ = prior_out.chunk(2, dim=-1)
                 z_next = prior_mu
 
+        h, z = h_next, z_next
         h_seq.append(h)
         z_seq.append(z)
         r_seq.append(r_hat)
-        h, z = h_next, z_next
 
     h_all = torch.stack(h_seq, dim=0)
     z_all = torch.stack(z_seq, dim=0)
@@ -603,12 +604,8 @@ def behavior_update(start_h, start_z, horizon=IMAGINE_H):
 
     with torch.no_grad():
         h_all, z_all, r_all, ent_seq = imagined_rollout(start_h.detach(), start_z.detach(), horizon=horizon, differentiable=False)
-
-    v_all = torch.zeros(horizon + 1, device=DEVICE)
-    for t in range(horizon):
-        v_all[t] = critic(h_all[t], z_all[t]).mean().detach()
-    v_all[horizon] = critic(h_all[-1], z_all[-1]).mean().detach()
-    G = lambda_returns(r_all, v_all)
+        v_all = torch.stack([critic(h_all[t], z_all[t]).mean() for t in range(horizon + 1)])
+        G = lambda_returns(r_all, v_all)
 
     opt_critic.zero_grad()
     v_pred = torch.stack([critic(h_all[t], z_all[t]).mean() for t in range(horizon)])
