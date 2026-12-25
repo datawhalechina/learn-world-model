@@ -537,7 +537,7 @@ print('world_model_update defined.')
 
 `imagined_rollout`은 [강의의 잠재 Actor-Critic 학습 절차](../lectures/lecture-03-architecture-patterns/05-planning-cem-ac#mechanism-2-actor-critic-in-latent-space-dreamers-approach)에 나온 상상 단계를 구현합니다. 실제 `(h, z)` 쌍에서 시작해, 액터로부터 반복적으로 동작을 샘플링하고, RSSM의 사전분포를 진행시키며(상상이 시작되면 실제 관측이 없으므로 사후분포는 절대 쓰지 않습니다), 각 스텝에서 보상을 예측합니다. 이 모든 과정은 실제 환경을 전혀 건드리지 않습니다. `differentiable=True` 분기는 이 노트북이 기본적으로는 쓰지 않는 *강의에 충실한* 액터 학습을 지원하기 위해 존재합니다. `dist.sample()`(범주형 분포에서의 샘플링은 그래디언트 흐름을 막으므로 미분 불가능)을 `F.gumbel_softmax(..., hard=True)`로 대체합니다. 이는 이산 분포에서 미분 가능한 샘플을 근사하는 표준 기법으로, 강의가 설명하는 대로 액터의 그래디언트가 상상된 궤적 전체를 통해 흐를 수 있게 해줍니다. `behavior_update`는 `imagined_rollout`을 미분 불가능 모드(`differentiable=False`)로 호출하고, 그 결과는 강의에서 소개한 것과 같은 $\lambda$-반환값 공식인 `lambda_returns`를 통해 크리틱을 학습시키는 데만 사용됩니다. 이 함수는 액터를 전혀 건드리지 않습니다.
 
-`lambda_returns`는 강의의 $\lambda$-반환값을 그대로 구현합니다. `td = rewards[t] + gamma * values[t+1]`는 1스텝 TD 목표이고, 역방향 재귀 `G_next = (1 - lam) * td + lam * gamma * G_next`는 강의가 설명하는 "모든 k스텝 반환값에 대한 가중 평균"과 같은 것을 만들어내되, 명시적인 가중합이 아니라 지평선을 거꾸로 훑으며 효율적으로 계산합니다.
+`lambda_returns`는 마지막 상상 상태의 가치 `values[H]`에서 시작해 역순으로 반환값을 계산합니다. 각 스텝의 즉각적인 보상 `rewards[t]`은 항상 그대로 반영됩니다. λ는 다음 상태의 가치 추정치와 그 상태에서 시작하는 반환값을 섞는 비율을 정하고, γ는 그 결과를 할인합니다. H스텝을 진행하면 보상은 H개, 초기 상태를 포함한 상태는 H + 1개입니다. 한 스텝만 진행하면 λ의 값에 관계없이 목표값은 항상 `rewards[0] + gamma * values[1]`입니다.
 
 ```python
 def lambda_returns(rewards, values, gamma=GAMMA, lam=LAMBDA_RETURN):
@@ -546,8 +546,8 @@ def lambda_returns(rewards, values, gamma=GAMMA, lam=LAMBDA_RETURN):
     G = torch.zeros(H, device=DEVICE)
     G_next = values[H]
     for t in reversed(range(H)):
-        td = rewards[t] + gamma * values[t + 1]
-        G_next = (1 - lam) * td + lam * gamma * G_next
+        bootstrap = (1 - lam) * values[t + 1] + lam * G_next
+        G_next = rewards[t] + gamma * bootstrap
         G[t] = G_next
     return G
 
@@ -560,7 +560,8 @@ def set_requires_grad(module, flag):
 def imagined_rollout(start_h, start_z, horizon=IMAGINE_H, differentiable=False, tau=0.8):
     """Roll out latent trajectories in imagination."""
     h, z = start_h, start_z
-    h_seq, z_seq, r_seq, ent_seq = [], [], [], []
+    h_seq, z_seq = [h], [z]
+    r_seq, ent_seq = [], []
 
     for _ in range(horizon):
         logits = actor(h, z)
@@ -584,10 +585,10 @@ def imagined_rollout(start_h, start_z, horizon=IMAGINE_H, differentiable=False, 
                 prior_mu, _ = prior_out.chunk(2, dim=-1)
                 z_next = prior_mu
 
+        h, z = h_next, z_next
         h_seq.append(h)
         z_seq.append(z)
         r_seq.append(r_hat)
-        h, z = h_next, z_next
 
     h_all = torch.stack(h_seq, dim=0)
     z_all = torch.stack(z_seq, dim=0)
@@ -603,12 +604,8 @@ def behavior_update(start_h, start_z, horizon=IMAGINE_H):
 
     with torch.no_grad():
         h_all, z_all, r_all, ent_seq = imagined_rollout(start_h.detach(), start_z.detach(), horizon=horizon, differentiable=False)
-
-    v_all = torch.zeros(horizon + 1, device=DEVICE)
-    for t in range(horizon):
-        v_all[t] = critic(h_all[t], z_all[t]).mean().detach()
-    v_all[horizon] = critic(h_all[-1], z_all[-1]).mean().detach()
-    G = lambda_returns(r_all, v_all)
+        v_all = torch.stack([critic(h_all[t], z_all[t]).mean() for t in range(horizon + 1)])
+        G = lambda_returns(r_all, v_all)
 
     opt_critic.zero_grad()
     v_pred = torch.stack([critic(h_all[t], z_all[t]).mean() for t in range(horizon)])
