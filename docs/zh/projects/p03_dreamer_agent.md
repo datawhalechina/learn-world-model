@@ -585,7 +585,7 @@ print('world_model_update 已定义。')
 
 `imagined_rollout` 实现的是[讲义潜在 Actor-Critic 训练流程](../lectures/lecture-03-architecture-patterns/05-planning-cem-ac#机制二-潜在空间中的-actor-critic-dreamer-的做法)里的想象步骤：从一个真实的 `(h, z)` 对出发，反复从 actor 采样动作，推进 RSSM 的先验（永远不用后验，因为一旦开始想象就没有真实观测了），每一步都预测奖励，全程不接触真实环境。`differentiable=True` 这个分支专门是为了支持本 notebook 默认没有使用的*讲义精确版* actor 训练：它把 `dist.sample()`（不可微，因为从类别分布采样会阻断梯度）换成 `F.gumbel_softmax(..., hard=True)`，这是从离散分布近似出可微样本的标准技巧，正是这个技巧能让 actor 的梯度像讲义描述的那样反向流过整条想象轨迹。`behavior_update` 在不可微模式下（`differentiable=False`）调用 `imagined_rollout`，只用结果通过 `lambda_returns`（讲义引入的同一个 λ-return 公式）训练 critic；这个函数完全不涉及 actor。
 
-`lambda_returns` 直接实现了讲义里的 λ-return：`td = rewards[t] + gamma * values[t+1]` 是单步 TD 目标，反向递推 `G_next = (1 - lam) * td + lam * gamma * G_next` 构造出讲义描述的同一个「对所有 k 步回报加权平均」，只是通过在步长上反向高效计算，而不是显式地做加权求和。
+`lambda_returns` 从最后一个想象状态的价值 `values[H]` 开始，按时间倒序计算回报。每一步都完整计入即时奖励 `rewards[t]`。λ 只决定如何混合下一状态的价值估计和后续回报，再对混合结果乘以折扣因子 γ。推演 H 步会产生 H 个奖励和 H + 1 个状态（含初始状态）。例如，只推演一步时，无论 λ 取何值，目标都是 `rewards[0] + gamma * values[1]`。
 
 ```python
 def lambda_returns(rewards, values, gamma=GAMMA, lam=LAMBDA_RETURN):
@@ -594,8 +594,8 @@ def lambda_returns(rewards, values, gamma=GAMMA, lam=LAMBDA_RETURN):
     G = torch.zeros(H, device=DEVICE)
     G_next = values[H]
     for t in reversed(range(H)):
-        td = rewards[t] + gamma * values[t + 1]
-        G_next = (1 - lam) * td + lam * gamma * G_next
+        bootstrap = (1 - lam) * values[t + 1] + lam * G_next
+        G_next = rewards[t] + gamma * bootstrap
         G[t] = G_next
     return G
 
@@ -608,7 +608,8 @@ def set_requires_grad(module, flag):
 def imagined_rollout(start_h, start_z, horizon=IMAGINE_H, differentiable=False, tau=0.8):
     """在想象空间中展开潜在轨迹。"""
     h, z = start_h, start_z
-    h_seq, z_seq, r_seq, ent_seq = [], [], [], []
+    h_seq, z_seq = [h], [z]
+    r_seq, ent_seq = [], []
 
     for _ in range(horizon):
         logits = actor(h, z)
@@ -632,10 +633,10 @@ def imagined_rollout(start_h, start_z, horizon=IMAGINE_H, differentiable=False, 
                 prior_mu, _ = prior_out.chunk(2, dim=-1)
                 z_next = prior_mu
 
+        h, z = h_next, z_next
         h_seq.append(h)
         z_seq.append(z)
         r_seq.append(r_hat)
-        h, z = h_next, z_next
 
     h_all = torch.stack(h_seq, dim=0)
     z_all = torch.stack(z_seq, dim=0)
@@ -651,12 +652,8 @@ def behavior_update(start_h, start_z, horizon=IMAGINE_H):
 
     with torch.no_grad():
         h_all, z_all, r_all, ent_seq = imagined_rollout(start_h.detach(), start_z.detach(), horizon=horizon, differentiable=False)
-
-    v_all = torch.zeros(horizon + 1, device=DEVICE)
-    for t in range(horizon):
-        v_all[t] = critic(h_all[t], z_all[t]).mean().detach()
-    v_all[horizon] = critic(h_all[-1], z_all[-1]).mean().detach()
-    G = lambda_returns(r_all, v_all)
+        v_all = torch.stack([critic(h_all[t], z_all[t]).mean() for t in range(horizon + 1)])
+        G = lambda_returns(r_all, v_all)
 
     opt_critic.zero_grad()
     v_pred = torch.stack([critic(h_all[t], z_all[t]).mean() for t in range(horizon)])
