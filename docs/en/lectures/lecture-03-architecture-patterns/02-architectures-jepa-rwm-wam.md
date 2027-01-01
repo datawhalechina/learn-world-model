@@ -16,7 +16,7 @@ This page is optional for the build path. It broadens the comparison beyond the 
 
 ## Architecture Four: JEPA (2023, Non-Generative)
 
-**Representative systems**: I-JEPA (2023), V-JEPA (2024), V-JEPA 2 (2025), led by Yann LeCun ([LeCun, 2022](https://openreview.net/forum?id=BZ5a1r-kVsf))
+**Representative systems**: I-JEPA (2023), V-JEPA (2024), V-JEPA 2 (2025), RoboJEPA (2026), led by Yann LeCun ([LeCun, 2022](https://openreview.net/forum?id=BZ5a1r-kVsf))
 
 ### Core Mechanism
 
@@ -46,14 +46,13 @@ $$\mathcal{L}_{\text{JEPA}} = \|\text{predictor}(s_x) - s_y\|^2$$
 
 > **📖 stop-gradient and EMA**: `stop_gradient(s_y)` means the computation of $s_y$ does not participate in backpropagation. Gradients are cut off here. The EMA update rule is $\xi \leftarrow \tau \xi + (1-\tau) \theta$, where $\tau \approx 0.996$, causing the target encoder to "follow" the context encoder at an extremely slow pace. Without this constraint, the model may find that "mapping all inputs to the same vector" is a shortcut to minimizing the loss (known as **representation collapse**). The EMA + stop-gradient combination breaks the symmetry that produces collapse by making the two encoders update asynchronously.
 
-When Meta released V-JEPA 2 in 2025, it was explicitly positioned as a "**world model component toward AGI**," not a video generator. Given an action sequence, V-JEPA 2 predicts future visual representations in semantic space. The goal is not to generate realistic video but to understand "if I move my arm this way, where will the object be."
+**Case study: How does [RoboJEPA](https://arxiv.org/abs/2610.10515) plan from a single goal image?** Give a robot a photo of an object in its desired position. A planner can predict the state reached by each candidate action sequence, compare its representation with that of the goal image, and choose the sequence that brings the scene closest to the goal.
 
-**Learning paradigm**: primarily observation-based. Training data consists of video sequences with no action labels required. JEPA does not compete in "who can generate more realistic video". Its objective is "who can better understand the physical world."
+**Training data**: Video pretraining can use observations alone. Predicting the effects of specific actions requires linking actions to subsequent observations. RoboJEPA trained on data from 12 robot embodiments.
 
-**Applicable scenarios**: visual representation pretraining, semantic similarity tasks, data-efficient downstream classification and retrieval. Expected to become a foundation for general-purpose world models.
+**Evaluation**: The researchers compared multi-step predictions with representations of actual observations. Prediction error correlated strongly with real-world planning performance. They also demonstrated zero-shot planning on real hardware from a single goal image.
 
-**Limitations**: produces no visualizable output. Evaluation metrics are non-intuitive. Using JEPA representations for MPC or actor-critic remains an open problem.
-
+**Limitation**: If the representation misses a small gap between the gripper and the object, a successful grasp and a miss may look nearly identical to the planner.
 
 ## Architecture Five: Robotic World Model (RWM), the Hard Problem of Robot Control
 

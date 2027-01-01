@@ -51,9 +51,11 @@ These three paradigms were compared from an engineering perspective in L03. The 
 
 LeCun's JEPA (Joint Embedding Predictive Architecture, [LeCun 2022](https://openreview.net/forum?id=BZ5a1r-kVsf)) takes a different direction.
 
-> **📖 JEPA (Joint Embedding Predictive Architecture)**: An architectural principle proposed by LeCun in 2022. The core idea is that prediction should happen at the level of abstract representations, not pixels. Rather than having a model predict every pixel of the future (extremely difficult, and full of irrelevant noise), the model predicts future semantic representations. V-JEPA 2 is the video version of this approach.
+> **📖 JEPA (Joint Embedding Predictive Architecture)**: An architectural principle proposed by LeCun in 2022. The core idea is that prediction should happen at the level of abstract representations, not pixels. Rather than having a model predict every pixel of the future (extremely difficult, and full of irrelevant noise), the model predicts future semantic representations.
 
-JEPA does not generate pixels. It only predicts semantic representations. This choice reflects a clear stance: **pixels are noise, semantics are signal.** A model that generates no images at all may actually acquire structural understanding of the physical world faster than diffusion-based world models.
+**What information do pixel and representation predictions preserve?**
+
+**Case study: How does [RoboJEPA](https://arxiv.org/abs/2610.10515) plan from a single goal image?** Give a robot a photo of an object in its desired position. A planner can predict the state reached by each candidate action sequence, compare its representation with that of the goal image, and choose the sequence that brings the scene closest to the goal.
 
 LeCun has put a concrete timestamp on this bet. In a May 2026 interview, he stated that by early 2027 the entire field will recognize that the paradigm must change, and that within five years JEPA-style architectures will become the foundational standard in AI the way Linux became the standard in operating systems.
 
@@ -68,17 +70,14 @@ JEPA and WAM represent another debate within the world-model camp: in which spac
 
 There is a question that makes both camps uncomfortable: if world models ultimately need to connect to language (accepting natural-language commands), and LLMs ultimately need to connect to vision (processing images and video), will the two eventually converge into the same thing?
 
-**GPT-4o** (OpenAI's multimodal large language model released in 2024, capable of simultaneously processing text, image, and audio inputs and generating corresponding outputs, where "o" stands for "omni") can see images, hear sounds, and generate images. V-JEPA 2 generates no pixels, only predicts semantic representations, but also requires language to describe tasks. The two paths are approaching the same point from opposite directions.
+Consider three examples. What does the model produce, and what does the system execute?
 
-Perhaps the "LLM vs. world model" debate is fundamentally about **core design philosophy**, not about the final product form: do you start from language and expand toward physical understanding? Or do you start from physical perception and expand toward a language interface?
+- In [a Three.js film project](https://www.reddit.com/r/accelerate/comments/1yqzv9b/when_one_asks_the_strongest_ai_model_of_2026_for/), [Claude Opus 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) wrote animation code. The creator asked it to inspect rendered frames and revise the code. The program can specify motion while the renderer produces the frames.
+- In [OpenAI’s GPT-Ada demo](https://openai.com/index/voyager/), a vase tilted as the robot lifted it out of a 3D printer. The robot used its free hand to steady it. The demo shows how feedback can change an action. Whether the model predicted the consequences of alternative actions remains open.
+- [π1](https://www.pi.website/blog/pi1) incorporates robot actions alongside language, images, and video during pretraining. The researchers compared training strategies and measured successful task completions per hour on real robots.
 
-The starting point may differ, leading to fundamental differences in system architecture, training data, and evaluation metrics, even if the final capabilities look similar.
-
-Xie Saining's answer to this question is embodied in AMI Labs' technical choices: start from physical perception, use language as an interface rather than as a foundation. The cost of this choice is clear: you need a completely different kind of data, not Common Crawl, but sensor recordings from the physical world.
-
+**Predicting the next token can also mean predicting the next state.** If a token encodes an object’s next position, predicting it predicts part of the state. To establish that a system uses a world model for planning, look for evidence that it predicts the consequences of alternative actions and uses those predictions to choose an action.
 
 ## For You to Consider
 
-V-JEPA 2 generates no pixels, only predicts semantic representations. GPT-4o can see images and generate them. Do you think these two paths will still be separate five years from now?
-
-If they converge, who "wins": the language camp or the world-model camp? Or is the question itself framed wrong?
+Two robots steady the same vase. One reaches out when it detects a tilt. The other first predicts what would happen if it steadied the vase or let go. What evidence would distinguish these mechanisms?
